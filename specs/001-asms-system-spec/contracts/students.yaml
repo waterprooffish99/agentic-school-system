@@ -1,0 +1,216 @@
+openapi: 3.0.3
+info:
+  title: ASMS Students API
+  version: 1.0.0
+  description: Student management endpoints for ASMS multi-tenant system
+servers:
+  - url: http://localhost:8000/api/v1
+paths:
+  /students:
+    get:
+      summary: List students
+      description: Get paginated list of students for current tenant
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of students
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentListResponse'
+    post:
+      summary: Create student
+      description: Create a new student record
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentCreate'
+      responses:
+        '201':
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        '400':
+          description: Validation error
+  /students/{student_id}:
+    get:
+      summary: Get student
+      description: Retrieve single student by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Student found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        '404':
+          description: Student not found
+    put:
+      summary: Update student
+      description: Update student record
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentUpdate'
+      responses:
+        '200':
+          description: Student updated
+        '404':
+          description: Student not found
+    delete:
+      summary: Delete student
+      description: Soft delete student record
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Student deleted
+        '404':
+          description: Student not found
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Student:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        enrollment_number:
+          type: string
+        demographics:
+          type: object
+          properties:
+            name:
+              type: string
+            date_of_birth:
+              type: string
+              format: date
+            gender:
+              type: string
+            address:
+              type: string
+        academic_records:
+          type: object
+          properties:
+            current_grade:
+              type: string
+            gpa:
+              type: number
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    StudentCreate:
+      type: object
+      required: [enrollment_number, demographics]
+      properties:
+        enrollment_number:
+          type: string
+        demographics:
+          $ref: '#/components/schemas/Demographics'
+        medical_info:
+          type: object
+        parent_contact:
+          type: object
+    StudentUpdate:
+      type: object
+      properties:
+        demographics:
+          $ref: '#/components/schemas/Demographics'
+        medical_info:
+          type: object
+        parent_contact:
+          type: object
+    Demographics:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        date_of_birth:
+          type: string
+          format: date
+        gender:
+          type: string
+        address:
+          type: string
+    StudentListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Student'
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+            pages:
+              type: integer

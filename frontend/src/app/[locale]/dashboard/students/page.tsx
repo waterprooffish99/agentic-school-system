@@ -39,7 +39,8 @@ export default function StudentsPage() {
     try {
       const data = await fetchStudents({ search_query: debouncedSearchQuery });
       setStudents(data);
-    } catch (error) {
+    } catch (err) { // Changed to err
+      console.error("Fetch failed:", err); // Explicitly use err
       toast.error('Failed to load students.');
       setStudents([]);
     } finally {

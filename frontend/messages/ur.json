@@ -1,0 +1,57 @@
+{
+  "App": {
+    "name": "اے ایس ایم ایس",
+    "fullName": "ایجینٹک سکول مینجمنٹ سسٹم",
+    "tagline": "اے آئی سے چلنے والا ہوشمند سکول مینجمنٹ"
+  },
+  "Login": {
+    "title": "سائن ان",
+    "subtitle": "جاری رکھنے کے لیے اپنی اسناد درج کریں",
+    "email": "ای میل ایڈریس",
+    "emailPlaceholder": "you@school.com",
+    "password": "پاس ورڈ",
+    "passwordPlaceholder": "اپنا پاس ورڈ درج کریں",
+    "tenantId": "سکول آئی ڈی",
+    "tenantPlaceholder": "مثلاً school-alpha",
+    "submit": "سائن ان",
+    "submitting": "سائن ان ہو رہا ہے...",
+    "error": {
+      "invalid": "غلط ای میل یا پاس ورڈ",
+      "tenant": "غلط سکول آئی ڈی",
+      "network": "کنکشن میں خرابی۔ براہ کرم دوبارہ کوشش کریں۔",
+      "unknown": "ایک غیر متوقع خرابی پیش آئی"
+    },
+    "forgotPassword": "پاس ورڈ بھول گئے؟",
+    "languageToggle": "English"
+  },
+  "Nav": {
+    "dashboard": "ڈیش بورڈ",
+    "attendance": "حاضری",
+    "students": "طلباء",
+    "finance": "مالیات",
+    "reports": "رپورٹس",
+    "settings": "ترتیبات",
+    "logout": "سائن آؤٹ"
+  },
+  "Roles": {
+    "SuperAdmin": "سسٹم ایڈمنسٹریٹر",
+    "Principal": "پرنسپل",
+    "Teacher": "استاد",
+    "Accountant": "اکاؤنٹنٹ",
+    "Parent": "والد / سرپرست",
+    "Student": "طالب علم"
+  },
+  "Common": {
+    "loading": "لوڈ ہو رہا ہے...",
+    "required": "ضروری",
+    "cancel": "منسوخ",
+    "save": "محفوظ",
+    "delete": "حذف",
+    "edit": "ترمیم",
+    "search": "تلاش",
+    "noResults": "کوئی نتیجہ نہیں ملا",
+    "language": "زبان",
+    "english": "English",
+    "urdu": "اردو"
+  }
+}

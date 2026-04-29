@@ -1,0 +1,24 @@
+# ── Backend .dockerignore ───────────────────────────────────────────
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+docker-compose*.yml
+Dockerfile*

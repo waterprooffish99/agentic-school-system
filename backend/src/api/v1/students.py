@@ -99,6 +99,10 @@ async def get_student_profile(
         )
 
     student, parent_name = student_data
+    # Serialize relationship objects safely to avoid TypeError when unpacking
+    academic_record = AcademicRecord(**(dict(student.academic_record) if student.academic_record else {}))
+    medical_info = MedicalInfo(**(dict(student.medical_info) if student.medical_info else {}))
+    disciplinary_info = DisciplinaryInfo(**(dict(student.disciplinary_info) if student.disciplinary_info else {}))
     return StudentDetailRead(
         id=student.id,
         student_id=student.student_id,
@@ -106,7 +110,9 @@ async def get_student_profile(
         class_name=student.class_name,
         section=student.section,
         parent_name=parent_name,
-        academic_record=AcademicRecord(**(dict(student.academic_record) if student.academic_record else {})),
-        medical_info=MedicalInfo(**(dict(student.medical_info) if student.medical_info else {})),
-        disciplinary_info=DisciplinaryInfo(**(dict(student.disciplinary_info) if student.disciplinary_info else {})),
+        academic_record=academic_record,
+        medical_info=medical_info,
+        disciplinary_info=disciplinary_info,
+        created_at=student.created_at,
+        updated_at=student.updated_at,
     )

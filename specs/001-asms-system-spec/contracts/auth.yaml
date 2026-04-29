@@ -1,0 +1,119 @@
+openapi: 3.0.3
+info:
+  title: ASMS Authentication API
+  version: 1.0.0
+  description: JWT-based authentication with refresh token rotation for ASMS multi-tenant system
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Development server
+paths:
+  /auth/login:
+    post:
+      summary: User login
+      description: Authenticate user with email, password, and tenant ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+        '404':
+          description: Tenant not found
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      description: Exchange refresh token for new access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid refresh token
+  /auth/logout:
+    post:
+      summary: Logout user
+      description: Invalidate refresh token
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logged out successfully
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password, tenant_id]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        tenant_id:
+          type: string
+          format: uuid
+    LoginResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+          default: bearer
+        expires_in:
+          type: integer
+        user:
+          $ref: '#/components/schemas/User'
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+          enum: [SUPER_ADMIN, PRINCIPAL, TEACHER, ACCOUNTANT, PARENT, STUDENT]
+        tenant_id:
+          type: string
+          format: uuid
+        profile:
+          type: object
+          properties:
+            name:
+              type: string
+            phone:
+              type: string

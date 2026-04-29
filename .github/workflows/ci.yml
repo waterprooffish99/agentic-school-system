@@ -1,0 +1,189 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.12"
+  UV_VERSION: "0.5.0"
+
+jobs:
+  backend-tests:
+    name: Backend Tests (FastAPI + pytest)
+    runs-on: ubuntu-latest
+
+    # Service containers for ephemeral databases
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install uv (ultra-fast pip installer)
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: "backend/pyproject.toml"
+
+      - name: Install Python dependencies
+        run: |
+          cd backend
+          uv sync --frozen --no-dev
+
+      - name: Run backend tests (pytest)
+        run: |
+          cd backend
+          uv run pytest tests/ -v \
+            --tb=short \
+            --junitxml=test-results/junit.xml
+        env:
+          # Test database credentials (match services above)
+          DATABASE_URL: "postgresql+asyncpg://test:test@localhost:5432/test"
+          REDIS_URL: "redis://localhost:6379/1"
+          SECRET_KEY: "test-secret-key-for-jwt-signing-must-be-32-chars-min"
+          JWT_SECRET: "test-secret-key-for-jwt-signing-must-be-32-chars-min"
+          JWT_ALGORITHM: "HS256"
+          APP_ENV: "testing"
+          # Qdrant not required for unit tests (mocked)
+          QDRANT_HOST: "localhost"
+          QDRANT_PORT: "6333"
+          QDRANT_COLLECTION: "test_knowledge_context"
+          # LLM not required for unit tests
+          GEMINI_API_KEY: ""
+          # Langfuse not required for unit tests
+          LANGFUSE_HOST: ""
+          LANGFUSE_PUBLIC_KEY: ""
+          LANGFUSE_SECRET_KEY: ""
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: backend/test-results/junit.xml
+          retention-days: 30
+
+  frontend-lint:
+    name: Frontend Lint Check (Next.js + ESLint)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Run ESLint
+        run: |
+          cd frontend
+          npm run lint
+
+  documentation-check:
+    name: Documentation Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required documentation exists
+        run: |
+          echo "Checking required documentation files..."
+          
+          required_files=("README.md" "ARCHITECTURE.md")
+          missing=0
+          
+          for file in "${required_files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "❌ Missing: $file"
+              missing=$((missing + 1))
+            else
+              echo "✅ Found: $file"
+            fi
+          done
+          
+          if [ $missing -gt 0 ]; then
+            echo ""
+            echo "❌ $missing required file(s) missing!"
+            exit 1
+          fi
+          
+          echo ""
+          echo "✅ All required documentation files present"
+
+      - name: Verify spec completeness
+        run: |
+          echo "Checking spec files..."
+          
+          spec_dir="specs/003-asms-core-spec"
+          required_spec_files=(
+            "spec.md"
+            "plan.md"
+            "tasks.md"
+            "data-model.md"
+            "research.md"
+            "quickstart.md"
+            "Agent_Registry.md"
+          )
+          
+          missing=0
+          
+          for file in "${required_spec_files[@]}"; do
+            if [ ! -f "$spec_dir/$file" ]; then
+              echo "❌ Missing: $spec_dir/$file"
+              missing=$((missing + 1))
+            else
+              echo "✅ Found: $spec_dir/$file"
+            fi
+          done
+          
+          if [ $missing -gt 0 ]; then
+            echo ""
+            echo "❌ $missing spec file(s) missing!"
+            exit 1
+          fi
+          
+          echo ""
+          echo "✅ All spec files present"

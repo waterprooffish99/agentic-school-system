@@ -1,0 +1,199 @@
+openapi: 3.0.3
+info:
+  title: ASMS Attendance API
+  version: 1.0.0
+  description: Attendance tracking with offline-first support and CRDT sync
+servers:
+  - url: http://localhost:8000/api/v1
+paths:
+  /attendance:
+    get:
+      summary: List attendance records
+      description: Get attendance records with filtering options
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: student_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        '200':
+          description: List of attendance records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceListResponse'
+    post:
+      summary: Record attendance
+      description: Record attendance with offline sync support (CRDT)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceCreate'
+      responses:
+        '201':
+          description: Attendance recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendance'
+        '400':
+          description: Validation error
+  /attendance/bulk:
+    post:
+      summary: Bulk attendance recording
+      description: Record attendance for multiple students (e.g., class roll call)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  format: date
+                records:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/AttendanceCreate'
+      responses:
+        '201':
+          description: Bulk attendance recorded
+  /attendance/sync:
+    post:
+      summary: Sync offline attendance
+      description: Sync queued offline attendance records with conflict resolution
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                records:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/AttendanceSync'
+      responses:
+        '200':
+          description: Sync completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  synced:
+                    type: integer
+                  conflicts:
+                    type: integer
+                  resolved:
+                    type: integer
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Attendance:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [PRESENT, ABSENT, LATE, EXCUSED]
+        recorded_by:
+          type: string
+          format: uuid
+        sync_vector:
+          type: object
+          description: CRDT vector clock for conflict resolution
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AttendanceCreate:
+      type: object
+      required: [student_id, date, status]
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [PRESENT, ABSENT, LATE, EXCUSED]
+        sync_vector:
+          type: object
+    AttendanceSync:
+      type: object
+      required: [student_id, date, status, sync_vector]
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [PRESENT, ABSENT, LATE, EXCUSED]
+        sync_vector:
+          type: object
+        recorded_at:
+          type: string
+          format: date-time
+    AttendanceListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attendance'
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer

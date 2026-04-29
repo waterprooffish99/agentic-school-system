@@ -1,0 +1,57 @@
+{
+  "App": {
+    "name": "ASMS",
+    "fullName": "Agentic School Management System",
+    "tagline": "Smart school management, powered by AI"
+  },
+  "Login": {
+    "title": "Sign In",
+    "subtitle": "Enter your credentials to continue",
+    "email": "Email Address",
+    "emailPlaceholder": "you@school.com",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "tenantId": "School ID",
+    "tenantPlaceholder": "e.g., school-alpha",
+    "submit": "Sign In",
+    "submitting": "Signing in...",
+    "error": {
+      "invalid": "Invalid email or password",
+      "tenant": "Invalid School ID",
+      "network": "Connection error. Please try again.",
+      "unknown": "An unexpected error occurred"
+    },
+    "forgotPassword": "Forgot password?",
+    "languageToggle": "اردو"
+  },
+  "Nav": {
+    "dashboard": "Dashboard",
+    "attendance": "Attendance",
+    "students": "Students",
+    "finance": "Finance",
+    "reports": "Reports",
+    "settings": "Settings",
+    "logout": "Sign Out"
+  },
+  "Roles": {
+    "SuperAdmin": "System Administrator",
+    "Principal": "Principal",
+    "Teacher": "Teacher",
+    "Accountant": "Accountant",
+    "Parent": "Parent",
+    "Student": "Student"
+  },
+  "Common": {
+    "loading": "Loading...",
+    "required": "Required",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "noResults": "No results found",
+    "language": "Language",
+    "english": "English",
+    "urdu": "اردو"
+  }
+}
